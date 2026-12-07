@@ -32,7 +32,7 @@ The course is given in the curriculum of [Télécom SudParis](https://www.teleco
 1. [Introduction to cloud computing](https://drive.google.com/open?id=1jejBazViLenC7e80XI1guqZ_a2xo0aEr1wUV9YvBcZ0)
 2. [Principles of cluster sharing, and Kubernetes](lectures/kubernetes.pdf)
 3. [Data distribution](https://drive.google.com/open?id=1s0LRrodaYDGN3xfGit6VR9KYeoAoeRbhELBaYFHaoDU)
-4. [Shared objects & consistency](https://drive.google.com/open?id=1-Uh3iC97elXSUNvwY1G0up-JaLmj-_wV8reS1bPTe8c)
+4. [Shared objects & consistency](exercices/data-consistency.pdf)
 5. [Protocols for data replication](https://drive.google.com/open?id=1UFOoTEHiyxdb0u_O37P1m9cKHT6bXEcTkdgF4mmwl3Q)
 6. [Hardware virtualization (by Mathieu Bacou)](https://www-public.imtbs-tsp.eu/~mbacou/cours#lecture-hardware-virtualization-main)
 7. [Operating system-level virtualization (by Mathieu Bacou)](https://www-public.imtbs-tsp.eu/~mbacou/cours#lecture-os-virtualization-main)
@@ -57,3 +57,7 @@ The course is given in the curriculum of [Télécom SudParis](https://www.teleco
 10. [A transactional banking system](https://github.com/otrack/cloud-computing-infrastructures/blob/master/transactions/README.md) ([old](https://github.com/otrack/cloud-computing-hands-on/tree/master/ispn/transactions) version using Infinispan)
 11. [Traveling in the Big Apple](https://github.com/otrack/cloud-computing-hands-on/tree/master/spark)
 12. [The (local-first) bachelor party](https://github.com/otrack/cloud-computing-hands-on/tree/master/localfirst)
+
+#### List of exercices.
+
+1. [Data consistency](exercices/data-consistency.pdf)
