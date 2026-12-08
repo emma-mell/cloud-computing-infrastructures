@@ -24,30 +24,40 @@
 int hypercall(struct kvm_regs *regs, uint8_t *memory, int vcpufd) {
   switch (HC_NUM) {
   case __NR_exit: // exit
-    exit(ARG1);
+    exit((int) ARG1);
   case __NR_exit_group: // exit_group
     printf("[HC] exit(%#llx)\n", ARG1);
-    return 0;
+    exit((int) ARG1);
   case __NR_arch_prctl: // arch_prctl
   case __NR_set_tid_address: // set_tid_address
     /* They are used by musl to set up threading: ignore. */
     fprintf(stderr, "ignored hypercall %lld\n", HC_NUM);
     break;
   case SYS_read:
-    printf("%lld %lld %lld\n\n", ARG1, ARG2, ARG3);
-    HC_RET = read(ARG1, ARG2, ARG3);
+    printf("read : fd=%lld buf=%llx count=%lld\n", ARG1, ARG2, ARG3);
+    HC_RET = read((int) ARG1, memory + ARG2, (size_t) ARG3);
     break;
   case SYS_write:
-    printf("%lld %lld %lld\n\n", ARG1, ARG2, ARG3);
-    HC_RET = write(ARG1, ARG2, ARG3);
+    printf("write : fd=%lld buf=%llx count=%lld\n", ARG1, ARG2, ARG3);
+    HC_RET = write((int) ARG1, memory + ARG2, (size_t) ARG3);
     break;
   case SYS_open:
-    printf("%lld %lld\n\n", ARG1, ARG2);
-    HC_RET = open(ARG1, ARG2);
+    uint64_t guest_addr = ARG1;
+    char* filename = (char*) (memory + guest_addr);
+    int flags = (int) ARG2;
+    mode_t mode = (mode_t) ARG3;
+    printf("open : guest_addr=%llx filename=%s flags=%llx mode=%llx\n\n", ARG1, filename, ARG2, ARG3);
+
+    if (flags & O_CREAT) {
+      HC_RET = open(filename, flags, mode);
+    } else {
+      HC_RET = open(filename, flags);
+    }
+    printf("open(%s) returned %lld\n", filename, HC_RET);
     break;
   case SYS_close:
-    printf("%lld %lld\n\n", ARG1, ARG2);
-    HC_RET = close(ARG1);
+    printf("close : %lld\n\n", ARG1);
+    HC_RET = close((int) ARG1);
     break;
   default:
     fprintf(stderr, "unsupported hypercall %lld\n", HC_NUM);

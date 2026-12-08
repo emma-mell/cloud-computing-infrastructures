@@ -33,9 +33,7 @@ static int vmexit_handler(int exit_reason) {
   switch (exit_reason) {
   case KVM_EXIT_IO:
     if (vcpu_run->io.port == HC_IO_PORT) {
-      if (hypercall(&regs, guest_mem, vcpufd) == 0) {
-        return 0;
-      }
+      hypercall(&regs, guest_mem, vcpufd);
     }
     break;
   case KVM_EXIT_FAIL_ENTRY:

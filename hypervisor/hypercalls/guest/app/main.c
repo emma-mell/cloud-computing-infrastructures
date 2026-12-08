@@ -69,21 +69,30 @@ int writeln(int fd, char *s) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc < 3) {
+  int fd_in = open("foo", O_RDONLY);
+  if (fd_in < 0) {
     return 1;
   }
   
-  int fd_in = open(argv[1], O_RDONLY);
-  int fd_out = open(argv[2], O_CREAT|O_WRONLY);
+  int fd_out = open("fah", O_CREAT|O_WRONLY, 0644);
+  if (fd_out < 0) {
+    return 1;
+  }
 
   char msg[1024];
   
-  read(fd_in, msg, 1024);
+  ssize_t nr = read(fd_in, msg, 1024);
+  if (nr < 0) {
+    return 1;
+  }
 
-  write(fd_out, msg, 1024);
+  ssize_t nw = write(fd_out, msg, nr);
+  if (nw < 0) {
+    return 1;
+  }
 
   close(fd_in);
   close(fd_out);
-
+  
   return 0x42;
 }
