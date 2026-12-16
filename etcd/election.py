@@ -8,26 +8,27 @@ class Election:
         self.election_path = path
         self.etcd = etcd
         self.is_leader = False
+        self.prefix = self.election_path + "/candidate-"
         if not (inspect.isfunction(func)) and not(inspect.ismethod(func)) and func is not None:
             logging.debug("not a function "+str(func))
             raise SystemError
         self.func = func
         self.is_leader = False
 
+        # Create a unique key for this candidate with a timestamp-based sequence
+        self.candidate_id = str(int(time.time() * 1000000)) + "-" + str(uuid.uuid4())        
+        self.my_key = self.prefix + self.candidate_id
+        logging.debug("my key is %s", self.my_key)
+
         # Start watching for leadership changes
         self.watch_thread = threading.Thread(target=self.watch_election, daemon=True)
         self.watch_thread.start()
 
         # Create a lease for this candidate (TTL set to 10s)
-        # TODO
-        
-        # Create a unique key for this candidate with a timestamp-based sequence
-        self.candidate_id = str(int(time.time() * 1000000)) + "-" + str(uuid.uuid4())        
-        self.my_key = self.election_path + "/candidate-" + self.candidate_id
-        logging.debug("my key is %s", self.my_key)
+        self.lease = self.etcd.lease(10)
 
         # Put the key with the lease
-        # TODO
+        self.etcd.put(self.my_key, "hello", self.lease)
         
         # Keep lease alive in background
         self.refresh_thread = threading.Thread(target=self.keep_lease_alive, daemon=True)
@@ -38,11 +39,15 @@ class Election:
         return self.is_leader
         
     def keep_lease_alive(self):
-        # TODO
+        while True:
+            self.lease.refresh()
+
+            if (self.lease.remaining_ttl == 0):
+                self.lease.revoke()
             
     def check_leadership(self):
         candidates = []
-        for value, metadata in self.etcd.get_prefix(self.election_path + "/candidate-"):
+        for value, metadata in self.etcd.get_prefix(self.prefix):
             candidates.append(metadata.key.decode())
         
         candidates.sort()
@@ -53,10 +58,13 @@ class Election:
             self.is_leader = True
             if self.func is not None:
                 self.func()
+
+    def callback_check_leadership(self, event):
+        self.check_leadership()
                     
     def watch_election(self):
-        # TODO
-        
+        self.etcd.add_watch_prefix_callback(self.prefix, self.callback_check_leadership)
+              
 if __name__ == '__main__':
     etcdhost = "127.0.0.1" #default etcd host
     logging.basicConfig(format='%(asctime)s %(message)s',level=logging.DEBUG)
